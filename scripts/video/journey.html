@@ -7,17 +7,17 @@
 <style>
   :root { --ox: #70020F; --ghost: #8A0A18; --pink: #FEDEE1; --black: #0A0708; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ox); }
-  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--ox); color: var(--pink); font-family: 'Archivo', sans-serif; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--black); }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--black); color: var(--pink); font-family: 'Archivo', sans-serif; }
   .abs { position: absolute; }
   .display { font-weight: 900; font-stretch: 125%; font-variation-settings: 'wdth' 125; text-transform: uppercase; line-height: 0.9; }
   .mono { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.16em; font-size: 15px; }
-  .ghost { color: var(--ghost); font-size: 330px; white-space: nowrap; }
+  .ghost { color: rgba(138, 10, 24, 0.6); font-size: 330px; white-space: nowrap; }
   .scene { position: absolute; inset: 0; opacity: 0; }
   .rule { height: 1px; background: rgba(254, 222, 225, 0.35); }
   .line { display: block; will-change: transform; }
   .headline { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 25px; color: var(--pink); white-space: nowrap; }
-  .shot { position: absolute; overflow: hidden; border-radius: 18px; border: 1px solid var(--black); box-shadow: 0 30px 80px rgba(10, 7, 8, 0.55); background: var(--black); }
+  .shot { position: absolute; overflow: hidden; border-radius: 18px; border: 1px solid rgba(254, 222, 225, 0.25); box-shadow: 0 30px 80px rgba(112, 2, 15, 0.45); background: var(--black); }
   .shot img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .num { font-size: 150px; color: var(--pink); }
   .cap { font-size: 46px; line-height: 0.95; }
@@ -27,7 +27,7 @@
   .dots span.on { background: var(--pink); }
   .inverted { background: var(--pink); color: var(--ox); }
   .strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 6px; background: var(--pink); transform-origin: 0 50%; }
-  .btn { display: inline-block; background: var(--black); color: var(--pink); border-radius: 12px; padding: 16px 26px; }
+  .btn { display: inline-block; background: var(--pink); color: var(--black); border-radius: 12px; padding: 16px 26px; }
 </style>
 </head>
 <body>

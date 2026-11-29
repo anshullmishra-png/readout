@@ -49,10 +49,12 @@ export default async function render(el) {
       </section>
 
       <section class="land-video">
+        <div class="video-head"><span class="label">${raw(icon('play'))}Watch · the journey in 30 seconds</span><span class="label video-time" id="journey-time">0:00 / 0:30</span></div>
         <div class="video-frame">
           <video id="journey" src="/media/readout-journey.mp4" poster="/media/readout-journey.jpg"
                  autoplay muted loop playsinline preload="metadata" aria-label="A 30-second walkthrough of Readout"></video>
           <button class="btn btn-sm video-sound" type="button" id="journey-sound" aria-pressed="false">${raw(icon('volume-x'))}<span>Sound on</span></button>
+          <div class="video-progress" aria-hidden="true"><span id="journey-bar"></span></div>
         </div>
       </section>
 
@@ -112,6 +114,18 @@ export default async function render(el) {
   const video = $('#journey', el);
   const sound = $('#journey-sound', el);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); video.controls = true; }
+  // Progress bar and clock, so it reads as a video even while muted.
+  const bar = $('#journey-bar', el);
+  const clock = $('#journey-time', el);
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+  const tick = () => {
+    if (!video.isConnected) return;
+    const d = video.duration || 30;
+    bar.style.transform = `scaleX(${video.currentTime / d})`;
+    clock.textContent = `${mmss(video.currentTime)} / ${mmss(d)}`;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
   sound.addEventListener('click', () => {
     video.muted = !video.muted;
     if (!video.muted) video.play().catch(() => {});
