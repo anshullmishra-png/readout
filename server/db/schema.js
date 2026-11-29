@@ -193,4 +193,13 @@ CREATE TABLE jobs (
 CREATE INDEX idx_jobs_user_status ON jobs (user_id, status);
 `,
   },
+  {
+    // Try-it demo accounts: no sign-up, one sample interview, deleted after a week.
+    name: '002_demo_plan',
+    sql: `
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_plan_check;
+ALTER TABLE users ADD CONSTRAINT users_plan_check CHECK (plan IN ('free', 'paid', 'demo'));
+CREATE INDEX idx_users_plan_created ON users (plan, created_at);
+`,
+  },
 ];

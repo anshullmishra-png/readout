@@ -6,6 +6,8 @@ import { fmtScore } from '../lib/format.js';
 import { renderInterview } from './interview.js';
 import { stageHeading } from '../lib/format.js';
 import { aiWait } from '../lib/wait.js';
+import { inviteCta } from '../lib/invite.js';
+import { appState } from '../app.js';
 
 const TYPE_LABELS = { mcq: 'Multiple choice', short: 'Short answer', structured: 'Structured', estimation: 'Estimation' };
 const LEVELS = [
@@ -189,6 +191,7 @@ export function renderVerdict(container, session, { setHeaderPill, onEvaluated }
     onEvaluated?.(r);
     const firstReveal = !counted.has(String(session.id)) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     container.classList.toggle('reveal-in', firstReveal);
+    const demo = appState.user?.demo;
     const busyExtra = r.extras.some((x) => x.status !== 'evaluated' && x.eval_status !== 'failed' && x.gen_status !== 'failed');
     container.innerHTML = html`
       ${stageHeading('verdict')}
@@ -225,7 +228,9 @@ export function renderVerdict(container, session, { setHeaderPill, onEvaluated }
         ${main.questions.map(questionReview)}
       </section>
 
-      <section class="section" id="extras">
+      ${demo ? html`<section class="section">${inviteCta(demo)}</section>` : ''}
+
+      <section class="section" id="extras" data-demo-hide>
         <h2 class="section-heading">Extra rounds</h2>
         <p class="hint write-intro">Ten more questions at the level you choose. They count toward your framework analytics, not this session's score.</p>
         ${r.extras.map((x) => extraRoundView(x, expanded.has(x.id)))}
@@ -234,7 +239,7 @@ export function renderVerdict(container, session, { setHeaderPill, onEvaluated }
         </div>
       </section>
 
-      <section class="section next-steps">
+      <section class="section next-steps" data-demo-hide>
         <h2 class="section-heading">What next</h2>
         <div class="next-grid">
           <a class="next-step" href="/progress" data-link><span class="label">See the trend</span><span class="next-title">Your progress</span>${raw(icon('arrow-right'))}</a>

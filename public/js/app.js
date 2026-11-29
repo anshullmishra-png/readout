@@ -1,10 +1,11 @@
 import { api } from './lib/api.js';
 import { loadIcons, hydrateIcons } from './lib/icons.js';
-import { initDictionary, initProfileMenu, setProfile } from './shell.js';
+import { initDictionary, initProfileMenu, setProfile, setDemo } from './shell.js';
 import { initRouter, render } from './router.js';
 import './lib/tooltip.js';
 
-// user: the signed-in reader (null when signed out). ai: { configured, calls_today, daily_limit }.
+// user: the signed-in reader (null when signed out; user.demo set for a try-it demo account).
+// ai: { configured, calls_today, daily_limit }.
 export const appState = { user: null, ai: null };
 
 /** Reloads the signed-in user (after sign-in or a settings change). */
@@ -14,10 +15,12 @@ export async function loadMe() {
     appState.user = user;
     appState.ai = ai;
     setProfile(user);
+    setDemo(user.plan === 'demo');
   } catch (err) {
     if (err.status !== 401) throw err;
     appState.user = null;
     appState.ai = null;
+    setDemo(false);
   }
   return appState.user;
 }

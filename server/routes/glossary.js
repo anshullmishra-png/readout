@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { noDemo } from '../services/auth.js';
 import { z } from 'zod';
 import {
   lookup, addExamples, listTerms, getTerm, deleteTerm, buildQuiz, recordReview, boxCounts,
@@ -8,7 +9,7 @@ import { GLOSSARY_SECTORS } from '../ai/schemas.js';
 export const glossaryRouter = Router();
 const Id = z.coerce.number().int().positive();
 
-glossaryRouter.post('/lookup', async (req, res) => {
+glossaryRouter.post('/lookup', noDemo, async (req, res) => {
   const { term, session_id } = z.object({
     term: z.string().trim().min(1).max(80),
     session_id: z.number().int().positive().nullish(),
@@ -33,7 +34,7 @@ glossaryRouter.get('/quiz', async (req, res) => {
 
 glossaryRouter.get('/:id', async (req, res) => res.json(await getTerm(req.user.id, Id.parse(req.params.id))));
 
-glossaryRouter.post('/:id/more-examples', async (req, res) => {
+glossaryRouter.post('/:id/more-examples', noDemo, async (req, res) => {
   res.json(await addExamples(req.user.id, Id.parse(req.params.id)));
 });
 

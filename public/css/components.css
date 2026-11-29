@@ -784,3 +784,24 @@ body.urgent .countdown { animation: beat 1s steps(2, jump-none) infinite; }
 /* Page change: one short fade of the whole page. Opacity only, so nothing jumps. */
 .content.page-in { animation: page-in 220ms ease-out; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Try-it demo ---------- */
+body.demo [data-demo-hide] { display: none !important; }
+.demo-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.card.demo-pick { display: flex; flex-direction: column; gap: 14px; margin-top: 0; }
+.demo-pick .label { color: var(--ink-2); }
+.demo-pick-title { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.15; }
+.demo-pick .hint { flex: 1; }
+.demo-pick .btn { align-self: start; }
+.invite-cta { margin-top: 24px; }
+.invite-cta p { max-width: 56ch; }
+@media (max-width: 900px) { .demo-picks { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Landing: try-it button and journey video ---------- */
+.land-try { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 40px; }
+.land-try .form-error { flex-basis: 100%; margin: 0; }
+.land-video { padding-top: 48px; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--black); border-radius: var(--r-panel); overflow: hidden; background: var(--hard); }
+.video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video-sound { position: absolute; right: 16px; bottom: 16px; background: var(--ground); color: var(--ink); border-color: var(--ink); }
+.video-sound .icon { width: 16px; height: 16px; }

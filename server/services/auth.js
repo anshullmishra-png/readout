@@ -50,6 +50,33 @@ export async function signUp({ name, email, password, invite }) {
   return createAuthSession(lastInsertRowid);
 }
 
+// ---- Try-it demo: an account with no sign-up, for one sample interview ----
+export const DEMO_COOKIE = 'readout_demo';
+
+/** Creates a demo account, after clearing out demo accounts past their week. */
+export async function createDemo() {
+  if (config.demoPerDay <= 0) throw httpError(503, 'The demo is switched off right now.', { code: 'demo_off' });
+  const cutoff = new Date(Date.now() - config.demoKeepDays * 86400000).toISOString();
+  await db.run("DELETE FROM users WHERE plan = 'demo' AND created_at < ?", cutoff);
+  const midnight = new Date();
+  midnight.setUTCHours(0, 0, 0, 0);
+  const { n } = await db.get("SELECT COUNT(*) AS n FROM users WHERE plan = 'demo' AND created_at >= ?", midnight.toISOString());
+  if (n >= config.demoPerDay) {
+    throw httpError(429, `Today's ${config.demoPerDay} demo interviews are taken. Try again tomorrow.`, { code: 'demo_full' });
+  }
+  const id = randomBytes(6).toString('hex');
+  const { lastInsertRowid } = await db.run(
+    `INSERT INTO users (email, name, password_hash, capture_token, plan, created_at) VALUES (?, ?, ?, ?, 'demo', ?)`,
+    `demo-${id}@demo.readout.invalid`, 'Guest', 'demo$no-password', newCaptureToken(), now());
+  return createAuthSession(lastInsertRowid);
+}
+
+/** Express middleware for routes a demo account can't use (they cost AI calls or change the account). */
+export function noDemo(req, _res, next) {
+  if (req.user?.plan === 'demo') return next(httpError(403, "That isn't part of the demo.", { code: 'demo' }));
+  next();
+}
+
 /** 'paid' for the paid code, 'free' for the free code, otherwise null. */
 function planForCode(code) {
   const c = String(code ?? '').trim();

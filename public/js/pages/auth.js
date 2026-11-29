@@ -41,6 +41,19 @@ export default async function render(el) {
           <div><dt>Scoring</dt><dd>Out of 10, no flattery</dd></div>
           <div><dt>Edition</dt><dd>${year}</dd></div>
         </dl>
+        <div class="land-try">
+          <button class="btn btn-primary" type="button" id="try-demo">Try one free interview ${raw(icon('arrow-right'))}</button>
+          <span class="hint">No sign-up · one sample article · about 15 minutes</span>
+          <p class="form-error" id="try-error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section class="land-video">
+        <div class="video-frame">
+          <video id="journey" src="/media/readout-journey.mp4" poster="/media/readout-journey.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="A 30-second walkthrough of Readout"></video>
+          <button class="btn btn-sm video-sound" type="button" id="journey-sound" aria-pressed="false">${raw(icon('volume-x'))}<span>Sound on</span></button>
+        </div>
       </section>
 
       <section class="land-main">
@@ -94,6 +107,36 @@ export default async function render(el) {
         </div>
       </section>
     </div>`.toString();
+
+  // Muted autoplay (browsers allow it); the button brings in the music.
+  const video = $('#journey', el);
+  const sound = $('#journey-sound', el);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); video.controls = true; }
+  sound.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted) video.play().catch(() => {});
+    sound.setAttribute('aria-pressed', String(!video.muted));
+    sound.innerHTML = `${icon(video.muted ? 'volume-x' : 'volume-2')}<span>${video.muted ? 'Sound on' : 'Sound off'}</span>`;
+  });
+
+  // Try-it demo: a temporary account for one sample interview, no sign-up.
+  const tryBtn = $('#try-demo', el);
+  tryBtn.addEventListener('click', async () => {
+    const tryError = $('#try-error', el);
+    tryError.hidden = true;
+    tryBtn.disabled = true;
+    tryBtn.innerHTML = `${icon('loader-circle', 'spin')}Setting up your demo…`;
+    try {
+      await api('/auth/demo', { method: 'POST' });
+      await loadMe();
+      navigate('/', { replace: true });
+    } catch (err) {
+      tryError.textContent = err.message;
+      tryError.hidden = false;
+      tryBtn.disabled = false;
+      tryBtn.innerHTML = `Try one free interview ${icon('arrow-right')}`;
+    }
+  });
 
   const form = $('#auth-form', el);
   const errorEl = $('#auth-error', el);

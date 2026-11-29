@@ -12,6 +12,7 @@ import { renderVerdict } from '../stages/verdict.js';
 import { stageHeading } from '../lib/format.js';
 import { drawing } from '../lib/drawings.js';
 import { aiWait } from '../lib/wait.js';
+import { appState } from '../app.js';
 
 let meta = null; // { sectors, company_stages }
 const getMeta = async () => (meta ??= await api('/meta'));
@@ -50,6 +51,7 @@ function tagsView(s, m) {
 
 // ---------- Page ----------
 export default async function render(el, { id }) {
+  const demo = appState.user?.plan === 'demo';
   let s;
   try {
     s = await api(`/sessions/${id}`);
@@ -67,7 +69,9 @@ export default async function render(el, { id }) {
   const published = fmtMaybeDate(s.published_at);
   el.innerHTML = html`
     <header class="page-head article-head">
-    <a class="link-quiet back-link" href="/history" data-link>${raw(icon('chevron-right'))}History</a>
+    ${demo
+      ? html`<a class="link-quiet back-link" href="/" data-link>${raw(icon('chevron-right'))}Demo</a>`
+      : html`<a class="link-quiet back-link" href="/history" data-link>${raw(icon('chevron-right'))}History</a>`}
     <h1 class="page-title article-title">${s.title}</h1>
     <div class="meta-row">
       ${sourceMark(s.source)}
@@ -94,7 +98,7 @@ export default async function render(el, { id }) {
           <div class="label">Tags</div>
           <div id="tags"></div>
         </section>
-        <button class="btn btn-ghost btn-sm btn-quiet" type="button" data-action="delete">${raw(icon('trash-2'))}Delete this session</button>
+        <button class="btn btn-ghost btn-sm btn-quiet" type="button" data-action="delete" data-demo-hide>${raw(icon('trash-2'))}Delete this session</button>
       </aside>
     </div>`.toString();
 

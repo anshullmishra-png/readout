@@ -37,7 +37,7 @@ const Capture = z.object({
 
 captureRouter.post('/', async (req, res) => {
   const token = String(req.get('X-Capture-Token') ?? '').trim();
-  const user = token.length >= 20 ? await db.get('SELECT id, extension_origin FROM users WHERE capture_token = ?', token) : null;
+  const user = token.length >= 20 ? await db.get("SELECT id, extension_origin FROM users WHERE capture_token = ? AND plan <> 'demo'", token) : null;
   if (!user) {
     throw httpError(401, 'Missing or wrong capture token. Copy it from the journal: Settings → Browser extension.');
   }

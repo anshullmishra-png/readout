@@ -7,6 +7,7 @@ import { appState, loadMe } from '../app.js';
 import { sessionCard } from '../lib/sessionCard.js';
 import { drawing } from '../lib/drawings.js';
 import { SAMPLES } from '../lib/samples.js';
+import { inviteCta } from '../lib/invite.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -80,7 +81,63 @@ function welcomeCard() {
   </section>`;
 }
 
+// ---- Try-it demo: pick one sample article, run the loop once ----
+async function renderDemo(el) {
+  setHeader({ title: 'Demo', ghost: 'Demo' });
+  const [list] = await Promise.all([api('/sessions').catch(() => []), loadMe().catch(() => null)]);
+  const cur = list[0];
+  const done = cur?.stage === 'verdict' && cur.overall_score != null;
+  const head = html`<header class="page-head">
+    <div class="label">Free demo · one interview</div>
+    <h1 class="page-title">${cur ? 'Your demo session' : 'Pick an article'}</h1>
+    <p class="page-lede">${done ? 'The interviewer has marked your brief and all ten answers.' : cur
+      ? 'Write your brief, explore the threads, then face ten timed questions.'
+      : 'Read it, write a 100–200 word brief, then face ten timed questions and a blunt score out of ten. The articles are fictional.'}</p>
+  </header>`;
+
+  if (cur) {
+    el.innerHTML = html`${head}
+      <div class="stack">
+        <section class="card hard continue-card">
+          <span class="label">${done ? 'Your verdict' : `Stage ${STAGE_STEP[cur.stage] ?? 2} of 5`}</span>
+          <h2 class="continue-title">${cur.title}</h2>
+          ${done ? html`<div class="continue-score"><span class="score">${Number(cur.overall_score).toFixed(1)}</span><span class="score-of">/10</span></div>` : ''}
+          <div class="continue-foot">
+            <a class="btn btn-primary" href="/session/${cur.id}" data-link>${STAGE_ACTION[cur.stage] ?? 'Continue'} ${raw(icon('arrow-right'))}</a>
+          </div>
+        </section>
+        ${done ? inviteCta(appState.user?.demo) : ''}
+      </div>`.toString();
+    return;
+  }
+
+  el.innerHTML = html`${head}
+    <div class="demo-picks">${SAMPLES.map((s, i) => html`<article class="card demo-pick">
+      <span class="label">Article ${String(i + 1).padStart(2, '0')} · ${s.text.split(/\s+/).length} words</span>
+      <h2 class="demo-pick-title">${s.title}</h2>
+      <p class="hint">${s.text.split('. ')[0]}.</p>
+      <button class="btn btn-primary" type="button" data-sample="${i}">Use this article ${raw(icon('arrow-right'))}</button>
+    </article>`)}</div>
+    <div id="add-status" aria-live="polite"></div>`.toString();
+
+  for (const b of $$('[data-sample]', el)) {
+    b.addEventListener('click', async () => {
+      for (const x of $$('[data-sample]', el)) x.disabled = true;
+      b.innerHTML = `${icon('loader-circle', 'spin')}Opening…`;
+      try {
+        const { id } = await api('/sessions', { method: 'POST', body: { mode: 'sample', sample: Number(b.dataset.sample) } });
+        navigate(`/session/${id}`);
+      } catch (err) {
+        $('#add-status', el).innerHTML = html`<p class="form-error">${err.message}</p>`.toString();
+        for (const x of $$('[data-sample]', el)) x.disabled = false;
+        b.innerHTML = `Use this article ${icon('arrow-right')}`;
+      }
+    });
+  }
+}
+
 export default async function render(el) {
+  if (appState.user?.plan === 'demo') return renderDemo(el);
   setHeader({ title: 'Today' });
   const [sum] = await Promise.all([
     api('/summary').catch(() => ({ total: 0, week: 0, today: 0, streak: 0, difficulty: 3 })),

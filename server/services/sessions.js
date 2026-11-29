@@ -35,6 +35,10 @@ export async function articlesToday(userId, tzOffset = 0) {
 // One new article per person per day; a paid account with no free fallback also
 // waits once the paid budget can't cover a whole article.
 async function checkArticleAllowance(userId, tzOffset) {
+  const user = await db.get('SELECT plan FROM users WHERE id = ?', userId);
+  if (user?.plan === 'demo' && await db.get('SELECT 1 FROM sessions WHERE user_id = ?', userId)) {
+    throw httpError(429, 'The demo covers one interview. Ask for an invite code to practise every day.', { code: 'demo_used' });
+  }
   const n = await articlesToday(userId, tzOffset);
   if (n >= config.articlesPerDay && !(await isOwner(userId))) {
     throw httpError(429, config.articlesPerDay === 1

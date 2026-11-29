@@ -35,6 +35,8 @@ export async function render() {
     return navigate(`/signin${next}`, { replace: true });
   }
   if (appState.user && match?.r.public) return navigate('/', { replace: true });
+  // A demo account has Today, its one session and About.
+  if (appState.user?.plan === 'demo' && !/^\/(about|session\/\d+)?$/.test(path)) return navigate('/', { replace: true });
 
   const done = busy();
   const mod = await (match ? match.r.load() : import('./pages/notfound.js'));

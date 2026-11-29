@@ -13,6 +13,9 @@ import { currentQuestion, answerQuestion } from '../services/interview.js';
 import { getResults, createExtraSet, startExtraSet, EXTRA_LEVELS } from '../services/results.js';
 import { retryEvaluation } from '../services/evaluation.js';
 import { resumeJobs } from '../jobs/runner.js';
+import { config } from '../config.js';
+import { noDemo } from '../services/auth.js';
+import { SAMPLES } from '../../public/js/lib/samples.js';
 
 // Session plus related reading and the status of its main question set
 // (never the questions themselves). Polling here also restarts any of the
@@ -52,11 +55,20 @@ const Create = z.discriminatedUnion('mode', [
     text: z.string().min(1).max(200_000),
     url: z.string().trim().url().max(2000).optional().or(z.literal('').transform(() => undefined)),
   }),
+  // One of the built-in fictional articles (the demo uses only these).
+  z.object({ mode: z.literal('sample'), sample: z.number().int().min(0).max(SAMPLES.length - 1) }),
 ]);
 
 sessionsRouter.post('/', async (req, res) => {
   const body = Create.parse(req.body);
   const opts = { tzOffset: req.tz };
+
+  if (body.mode === 'sample') {
+    if (!config.sampleArticles && req.user.plan !== 'demo') throw httpError(404, 'Sample articles are switched off.');
+    const { title, text } = SAMPLES[body.sample];
+    return res.status(201).json(await createSession(req.user.id, { title, text }, opts));
+  }
+  if (req.user.plan === 'demo') throw httpError(403, 'The demo uses one of the sample articles.', { code: 'demo' });
 
   if (body.mode === 'text') {
     if (countWords(body.text) < MIN_PASTE_WORDS) {
@@ -177,14 +189,14 @@ sessionsRouter.post('/:id/sets/:setId/evaluation/retry', async (req, res) => {
   res.json(await getResults(req.user.id, id));
 });
 
-sessionsRouter.post('/:id/extra', async (req, res) => {
+sessionsRouter.post('/:id/extra', noDemo, async (req, res) => {
   const id = Id.parse(req.params.id);
   const { level } = z.object({ level: z.enum(EXTRA_LEVELS) }).parse(req.body);
   await createExtraSet(req.user.id, id, level);
   res.status(201).json(await getResults(req.user.id, id));
 });
 
-sessionsRouter.post('/:id/sets/:setId/start', async (req, res) => {
+sessionsRouter.post('/:id/sets/:setId/start', noDemo, async (req, res) => {
   const id = Id.parse(req.params.id);
   await startExtraSet(req.user.id, id, Id.parse(req.params.setId));
   res.json(await getResults(req.user.id, id));
@@ -213,7 +225,7 @@ sessionsRouter.post('/:id/tags/retry', async (req, res) => {
   res.json(await sessionView(req.user, id));
 });
 
-sessionsRouter.delete('/:id', async (req, res) => {
+sessionsRouter.delete('/:id', noDemo, async (req, res) => {
   await deleteSession(req.user.id, Id.parse(req.params.id));
   res.status(204).end();
 });

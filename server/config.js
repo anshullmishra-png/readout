@@ -45,6 +45,12 @@ export const config = {
   sampleArticles: env.SAMPLE_ARTICLES === '1',
   // New articles each person may start per day (each one runs ~5 AI calls).
   articlesPerDay: Number(env.ARTICLES_PER_DAY) || 1,
+  // Try-it demo: accounts made from the homepage with no sign-up, one sample
+  // interview each on the free key. At most this many a day (UTC); 0 turns it off.
+  demoPerDay: env.DEMO_PER_DAY === undefined || env.DEMO_PER_DAY === '' ? 10 : Number(env.DEMO_PER_DAY) || 0,
+  demoKeepDays: 7,
+  // Shown on the demo's verdict for anyone who wants an invite.
+  inviteContact: env.INVITE_CONTACT || '',
   // Comma-separated emails with no per-person limits (the app's owner). The app-wide
   // daily and lifetime budgets still apply to them.
   ownerEmails: (env.OWNER_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),

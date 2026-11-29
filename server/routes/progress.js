@@ -17,6 +17,7 @@ progressRouter.get('/progress', async (req, res) => {
 
 // Called once when the app opens: queues a weekly review if one is due.
 progressRouter.post('/reviews/check', async (req, res) => {
+  if (req.user.plan === 'demo') return res.json({ queued: false, pending: false }); // no weekly reviews in the demo
   res.json(await checkWeeklyReview(req.user.id));
 });
 

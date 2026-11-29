@@ -8,6 +8,7 @@ import { articlesToday, articleBlock } from '../services/sessions.js';
 import {
   signUp, signIn, signOut, readCookie, setSessionCookie, clearSessionCookie, requireUser,
   publicUser, updateSettings, regenerateCaptureToken, redeemPaidCode, isOwner,
+  createDemo, noDemo, httpError, DEMO_COOKIE,
 } from '../services/auth.js';
 
 export const authRouter = Router();
@@ -30,6 +31,18 @@ authRouter.post('/signin', async (req, res) => {
   const body = z.object({ email: z.string().trim().max(200), password: z.string().max(200) }).parse(req.body);
   setSessionCookie(req, res, await signIn(body));
   res.json({ ok: true });
+});
+
+// Try-it demo from the homepage: one per browser (a year-long cookie), capped per day.
+authRouter.post('/demo', async (req, res) => {
+  if (readCookie(req, DEMO_COOKIE)) {
+    throw httpError(409, 'This browser has already had its demo interview. Ask for an invite code to keep practising.', { code: 'demo_used' });
+  }
+  const auth = await createDemo();
+  setSessionCookie(req, res, auth);
+  const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.append('Set-Cookie', `${DEMO_COOKIE}=1; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${secure ? '; Secure' : ''}`);
+  res.status(201).json({ ok: true });
 });
 
 authRouter.post('/signout', async (req, res) => {
@@ -66,6 +79,7 @@ meRouter.get('/', async (req, res) => {
       app_spend_total_usd: appTotal,
       lifetime_budget_usd: config.lifetimeBudgetUsd,
     },
+    demo: req.user.plan === 'demo' ? { invite_contact: config.inviteContact || null } : null,
   });
 });
 
@@ -81,12 +95,12 @@ meRouter.patch('/settings', async (req, res) => {
   res.json(publicUser(u));
 });
 
-meRouter.post('/plan', async (req, res) => {
+meRouter.post('/plan', noDemo, async (req, res) => {
   await redeemPaidCode(req.user.id, z.object({ code: z.string().max(100) }).parse(req.body ?? {}).code);
   res.json({ ok: true });
 });
 
-meRouter.post('/capture-token', async (req, res) => {
+meRouter.post('/capture-token', noDemo, async (req, res) => {
   res.json({ capture_token: await regenerateCaptureToken(req.user.id) });
 });
 

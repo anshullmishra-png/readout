@@ -52,6 +52,12 @@ export function setProfile({ name, email }) {
   $('#menu-email').textContent = email ?? '';
 }
 
+/** A try-it demo account sees only Today and its one session; sign out becomes "End demo". */
+export function setDemo(on) {
+  document.body.classList.toggle('demo', on);
+  $('#signout-label').textContent = on ? 'End demo' : 'Sign out';
+}
+
 /** Shows or hides the signed-in chrome (header, tab bar). */
 export function showChrome(signedIn) {
   $('#app-header').hidden = !signedIn;

@@ -34,16 +34,16 @@
         </a>
         <nav class="topnav" aria-label="Main">
           <a href="/" data-link data-nav="/">Today</a>
-          <a href="/history" data-link data-nav="/history">History</a>
-          <a href="/glossary" data-link data-nav="/glossary">Glossary</a>
-          <a href="/progress" data-link data-nav="/progress">Progress</a>
-          <a href="/reviews" data-link data-nav="/reviews">Reviews</a>
+          <a href="/history" data-link data-nav="/history" data-demo-hide>History</a>
+          <a href="/glossary" data-link data-nav="/glossary" data-demo-hide>Glossary</a>
+          <a href="/progress" data-link data-nav="/progress" data-demo-hide>Progress</a>
+          <a href="/reviews" data-link data-nav="/reviews" data-demo-hide>Reviews</a>
         </nav>
         <div class="header-right">
           <button class="icon-btn" id="pdf-btn" type="button" aria-label="Download PDF" data-tip="Download PDF" hidden>
             <span data-icon="download"></span>
           </button>
-          <button class="icon-btn" id="dict-toggle" type="button" aria-label="Open dictionary" data-tip="Dictionary" data-tip-key="/">
+          <button class="icon-btn" id="dict-toggle" data-demo-hide type="button" aria-label="Open dictionary" data-tip="Dictionary" data-tip-key="/">
             <span data-icon="book-a"></span>
           </button>
           <button class="profile-btn" id="profile-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-tip="Account">
@@ -54,10 +54,10 @@
       </div>
       <div class="profile-menu" id="profile-menu" role="menu" hidden>
         <div class="menu-email" id="menu-email"></div>
-        <a href="/settings" data-link role="menuitem"><span data-icon="settings"></span>Settings</a>
-        <a href="/extension" data-link role="menuitem"><span data-icon="puzzle"></span>Browser extension</a>
+        <a href="/settings" data-link role="menuitem" data-demo-hide><span data-icon="settings"></span>Settings</a>
+        <a href="/extension" data-link role="menuitem" data-demo-hide><span data-icon="puzzle"></span>Browser extension</a>
         <a href="/about" data-link role="menuitem"><span data-icon="info"></span>About</a>
-        <button type="button" id="signout-btn" role="menuitem"><span data-icon="log-out"></span>Sign out</button>
+        <button type="button" id="signout-btn" role="menuitem"><span data-icon="log-out"></span><span id="signout-label">Sign out</span></button>
       </div>
     </header>
 
@@ -67,17 +67,17 @@
         <div class="foot-ghost" aria-hidden="true">Readout</div>
         <div class="foot-row">
           <span>© 2026 Readout</span>
-          <nav aria-label="Footer"><a href="/about" data-link>About</a><a href="/extension" data-link>Extension</a></nav>
+          <nav aria-label="Footer"><a href="/about" data-link>About</a><a href="/extension" data-link data-demo-hide>Extension</a></nav>
         </div>
       </footer>
     </main>
 
     <nav class="tabbar" id="tabbar" aria-label="Main" hidden>
       <a href="/" data-link data-nav="/"><span data-icon="sun"></span>Today</a>
-      <a href="/history" data-link data-nav="/history"><span data-icon="history"></span>History</a>
-      <a href="/glossary" data-link data-nav="/glossary"><span data-icon="book-a"></span>Glossary</a>
-      <a href="/progress" data-link data-nav="/progress"><span data-icon="chart-line"></span>Progress</a>
-      <a href="/settings" data-link data-nav="/settings"><span data-icon="user"></span>Account</a>
+      <a href="/history" data-link data-nav="/history" data-demo-hide><span data-icon="history"></span>History</a>
+      <a href="/glossary" data-link data-nav="/glossary" data-demo-hide><span data-icon="book-a"></span>Glossary</a>
+      <a href="/progress" data-link data-nav="/progress" data-demo-hide><span data-icon="chart-line"></span>Progress</a>
+      <a href="/settings" data-link data-nav="/settings" data-demo-hide><span data-icon="user"></span>Account</a>
     </nav>
 
     <div class="dict-scrim" id="dict-scrim"></div>
