@@ -209,6 +209,8 @@ export function renderVerdict(container, session, { setHeaderPill, onEvaluated }
         </blockquote>
       </section>
 
+      ${demo ? html`<section class="section">${inviteCta(demo)}</section>` : ''}
+
       <section class="section">${workOnNext(r.verdict)}</section>
 
       <section class="section">
@@ -227,8 +229,6 @@ export function renderVerdict(container, session, { setHeaderPill, onEvaluated }
         ${setStats(main)}
         ${main.questions.map(questionReview)}
       </section>
-
-      ${demo ? html`<section class="section">${inviteCta(demo)}</section>` : ''}
 
       <section class="section" id="extras" data-demo-hide>
         <h2 class="section-heading">Extra rounds</h2>

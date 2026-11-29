@@ -56,6 +56,9 @@ export function setProfile({ name, email }) {
 export function setDemo(on) {
   document.body.classList.toggle('demo', on);
   $('#signout-label').textContent = on ? 'End demo' : 'Sign out';
+  // In the demo the logo goes back to the homepage (video and all), not to Today.
+  $('.brand').setAttribute('href', on ? '/welcome' : '/');
+  if (on) $('#menu-email').textContent = 'Free demo · one interview';
 }
 
 /** Shows or hides the signed-in chrome (header, tab bar). */
@@ -145,7 +148,7 @@ export function initDictionary() {
   document.addEventListener('keydown', (e) => {
     const t = e.target;
     const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.body.classList.contains('signed-out')) {
+    if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.body.classList.contains('signed-out') && !document.body.classList.contains('demo')) {
       e.preventDefault();
       setOpen(true);
       $('#dict-input').focus();

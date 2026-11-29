@@ -10,6 +10,8 @@ import { busy } from './lib/topbar.js';
 const routes = [
   { path: /^\/signin$/, load: () => import('./pages/auth.js'), public: true },
   { path: /^\/signup$/, load: () => import('./pages/auth.js'), public: true },
+  // The homepage (video, try-it button) for someone in the demo; signed out, it's /signin.
+  { path: /^\/welcome$/, load: () => import('./pages/auth.js'), public: true, landing: true },
   { path: /^\/$/, load: () => import('./pages/today.js') },
   { path: /^\/session\/(?<id>\d+)$/, load: () => import('./pages/session.js') },
   { path: /^\/history$/, load: () => import('./pages/history.js') },
@@ -34,9 +36,10 @@ export async function render() {
     const next = path === '/' ? '' : `?next=${encodeURIComponent(path)}`;
     return navigate(`/signin${next}`, { replace: true });
   }
-  if (appState.user && match?.r.public) return navigate('/', { replace: true });
-  // A demo account has Today, its one session and About.
-  if (appState.user?.plan === 'demo' && !/^\/(about|session\/\d+)?$/.test(path)) return navigate('/', { replace: true });
+  const demo = appState.user?.plan === 'demo';
+  if (appState.user && match?.r.public && !(demo && match.r.landing)) return navigate('/', { replace: true });
+  // A demo account has Today, its one session, About and the homepage.
+  if (demo && !/^\/(about|welcome|session\/\d+)?$/.test(path)) return navigate('/', { replace: true });
 
   const done = busy();
   const mod = await (match ? match.r.load() : import('./pages/notfound.js'));
@@ -45,7 +48,7 @@ export async function render() {
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
 
-  showChrome(Boolean(appState.user));
+  showChrome(Boolean(appState.user) && !match?.r.landing);
   const el = $('#content');
   el.innerHTML = '';
   // One quick fade per page, started before anything is drawn (so it can't flash).

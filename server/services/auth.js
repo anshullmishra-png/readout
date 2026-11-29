@@ -65,10 +65,19 @@ export async function createDemo() {
     throw httpError(429, `Today's ${config.demoPerDay} demo interviews are taken. Try again tomorrow.`, { code: 'demo_full' });
   }
   const id = randomBytes(6).toString('hex');
+  // The demo's capture token doubles as this browser's key back into it (capture is off for demos).
+  const key = newCaptureToken();
   const { lastInsertRowid } = await db.run(
     `INSERT INTO users (email, name, password_hash, capture_token, plan, created_at) VALUES (?, ?, ?, ?, 'demo', ?)`,
-    `demo-${id}@demo.readout.invalid`, 'Guest', 'demo$no-password', newCaptureToken(), now());
-  return createAuthSession(lastInsertRowid);
+    `demo-${id}@demo.readout.invalid`, 'Guest', 'demo$no-password', key, now());
+  return { auth: await createAuthSession(lastInsertRowid), key };
+}
+
+/** Signs this browser back into its own demo, if the demo still exists. */
+export async function resumeDemo(key) {
+  if (!key || key.length < 20) return null;
+  const user = await db.get("SELECT id FROM users WHERE plan = 'demo' AND capture_token = ?", key);
+  return user ? createAuthSession(user.id) : null;
 }
 
 /** Express middleware for routes a demo account can't use (they cost AI calls or change the account). */

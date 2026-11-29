@@ -135,7 +135,7 @@ export function renderInterview(container, { sessionId, setId, onProgress, onDon
               <textarea id="answer" class="answer" rows="5" maxlength="3000"
                 placeholder="${PLACEHOLDERS[q.type]}">${draft}</textarea>`}
           <div class="q-foot">
-            <span class="hint keys">${q.type === 'mcq' ? html`<span class="kbd">1</span>–<span class="kbd">4</span> choose · ` : ''}<span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> submit · no going back</span>
+            <span class="hint"><span class="keys">${q.type === 'mcq' ? html`<span class="kbd">1</span>–<span class="kbd">4</span> choose · ` : ''}<span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> submit · </span>no going back</span>
             <button class="btn btn-primary" type="button" id="submit-answer">Submit answer ${raw(icon('arrow-right'))}</button>
           </div>
         </div>

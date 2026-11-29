@@ -4,7 +4,7 @@ import { html, raw, $ } from '../lib/dom.js';
 import { api } from '../lib/api.js';
 import { icon } from '../lib/icons.js';
 import { setHeader } from '../shell.js';
-import { loadMe } from '../app.js';
+import { loadMe, appState } from '../app.js';
 import { navigate } from '../router.js';
 
 // The daily loop, printed as a timetable.
@@ -23,13 +23,17 @@ export default async function render(el) {
   const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : '/';
   const qs = next ? `?next=${encodeURIComponent(next)}` : '';
   const year = new Date().getFullYear();
+  // Someone in the demo can come back here from the logo; the buttons lead back into it.
+  const inDemo = appState.user?.plan === 'demo';
 
   el.innerHTML = html`
     <div class="landing">
       <section class="land-bar">
         <span class="brand-name">Readout</span>
         <span class="meta-mid">Read it · Brief it · Defend it</span>
-        <a class="btn btn-primary" href="${signup ? `/signin${qs}` : `/signup${qs}`}" data-link>${signup ? 'Sign in' : 'Create account'}</a>
+        ${inDemo
+          ? html`<a class="btn btn-primary" href="/" data-link>Back to your demo</a>`
+          : html`<a class="btn btn-primary" href="${signup ? `/signin${qs}` : `/signup${qs}`}" data-link>${signup ? 'Sign in' : 'Create account'}</a>`}
       </section>
 
       <section class="land-hero">
@@ -42,14 +46,14 @@ export default async function render(el) {
           <div><dt>Edition</dt><dd>${year}</dd></div>
         </dl>
         <div class="land-try">
-          <button class="btn btn-primary" type="button" id="try-demo">Try one free interview ${raw(icon('arrow-right'))}</button>
-          <span class="hint">No sign-up · one sample article · about 15 minutes</span>
+          <button class="btn btn-primary" type="button" id="try-demo">${inDemo ? 'Continue your demo' : 'Try one free interview'} ${raw(icon('arrow-right'))}</button>
+          <span class="hint">${inDemo ? 'Your demo stays in this browser for 7 days' : 'No sign-up · one sample article · about 15 minutes'}</span>
           <p class="form-error" id="try-error" role="alert" hidden></p>
         </div>
       </section>
 
       <section class="land-video">
-        <div class="video-head"><span class="label">${raw(icon('play'))}Watch · the journey in 30 seconds</span><span class="label video-time" id="journey-time">0:00 / 0:30</span></div>
+        <div class="video-head"><span class="label">${raw(icon('play'))}Watch<span class="video-head-long"> · the journey in 30 seconds</span></span><span class="label video-time" id="journey-time">0:00 / 0:30</span></div>
         <div class="video-frame">
           <video id="journey" src="/media/readout-journey.mp4" poster="/media/readout-journey.jpg"
                  autoplay muted loop playsinline preload="metadata" aria-label="A 30-second walkthrough of Readout"></video>
@@ -136,6 +140,7 @@ export default async function render(el) {
   // Try-it demo: a temporary account for one sample interview, no sign-up.
   const tryBtn = $('#try-demo', el);
   tryBtn.addEventListener('click', async () => {
+    if (inDemo) { navigate('/'); return; }
     const tryError = $('#try-error', el);
     tryError.hidden = true;
     tryBtn.disabled = true;
@@ -155,7 +160,7 @@ export default async function render(el) {
   const form = $('#auth-form', el);
   const errorEl = $('#auth-error', el);
   const submit = $('#auth-submit', el);
-  form.querySelector('input').focus({ preventScroll: true });
+  if (!inDemo) form.querySelector('input').focus({ preventScroll: true });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

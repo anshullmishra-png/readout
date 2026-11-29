@@ -8,7 +8,7 @@ import { articlesToday, articleBlock } from '../services/sessions.js';
 import {
   signUp, signIn, signOut, readCookie, setSessionCookie, clearSessionCookie, requireUser,
   publicUser, updateSettings, regenerateCaptureToken, redeemPaidCode, isOwner,
-  createDemo, noDemo, httpError, DEMO_COOKIE,
+  createDemo, resumeDemo, noDemo, httpError, DEMO_COOKIE,
 } from '../services/auth.js';
 
 export const authRouter = Router();
@@ -34,14 +34,19 @@ authRouter.post('/signin', async (req, res) => {
 });
 
 // Try-it demo from the homepage: one per browser (a year-long cookie), capped per day.
+// The cookie holds the demo's key, so the same browser can come back to its demo for its week.
 authRouter.post('/demo', async (req, res) => {
-  if (readCookie(req, DEMO_COOKIE)) {
-    throw httpError(409, 'This browser has already had its demo interview. Ask for an invite code to keep practising.', { code: 'demo_used' });
+  const existing = readCookie(req, DEMO_COOKIE);
+  if (existing) {
+    const auth = await resumeDemo(existing);
+    if (!auth) throw httpError(409, 'This browser has already had its demo interview. Ask for an invite code to keep practising.', { code: 'demo_used' });
+    setSessionCookie(req, res, auth);
+    return res.json({ ok: true, resumed: true });
   }
-  const auth = await createDemo();
+  const { auth, key } = await createDemo();
   setSessionCookie(req, res, auth);
   const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  res.append('Set-Cookie', `${DEMO_COOKIE}=1; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${secure ? '; Secure' : ''}`);
+  res.append('Set-Cookie', `${DEMO_COOKIE}=${key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${365 * 86400}${secure ? '; Secure' : ''}`);
   res.status(201).json({ ok: true });
 });
 
