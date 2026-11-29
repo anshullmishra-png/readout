@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Readout journey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --ox: #70020F; --ghost: #8A0A18; --pink: #FEDEE1; --black: #0A0708; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ox); }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--ox); color: var(--pink); font-family: 'Archivo', sans-serif; }
+  .abs { position: absolute; }
+  .display { font-weight: 900; font-stretch: 125%; font-variation-settings: 'wdth' 125; text-transform: uppercase; line-height: 0.9; }
+  .mono { font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.16em; font-size: 15px; }
+  .ghost { color: var(--ghost); font-size: 330px; white-space: nowrap; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .rule { height: 1px; background: rgba(254, 222, 225, 0.35); }
+  .line { display: block; will-change: transform; }
+  .headline { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 25px; color: var(--pink); white-space: nowrap; }
+  .shot { position: absolute; overflow: hidden; border-radius: 18px; border: 1px solid var(--black); box-shadow: 0 30px 80px rgba(10, 7, 8, 0.55); background: var(--black); }
+  .shot img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .num { font-size: 150px; color: var(--pink); }
+  .cap { font-size: 46px; line-height: 0.95; }
+  .sub { font-size: 21px; line-height: 1.35; opacity: 0.75; font-weight: 500; }
+  .dots { display: flex; gap: 10px; }
+  .dots span { width: 46px; height: 4px; border-radius: 4px; background: rgba(254, 222, 225, 0.25); }
+  .dots span.on { background: var(--pink); }
+  .inverted { background: var(--pink); color: var(--ox); }
+  .strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 6px; background: var(--pink); transform-origin: 0 50%; }
+  .btn { display: inline-block; background: var(--black); color: var(--pink); border-radius: 12px; padding: 16px 26px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. BEFORE: you read the news -->
+  <div class="scene" id="s1">
+    <div class="abs ghost display" id="s1ghost" style="top: 190px; left: 0;">SCROLL</div>
+    <div class="abs mono" style="top: 60px; left: 80px;">Before</div>
+    <div class="abs rule" style="top: 96px; left: 80px; right: 80px;"></div>
+    <div class="abs" id="s1heads" style="top: 140px; left: 80px; right: 80px; height: 470px;"></div>
+    <div class="abs display" style="left: 80px; top: 478px; font-size: 70px;">
+      <span class="line" id="s1a">You read the news.</span>
+      <span class="line" id="s1b" style="opacity: 0.55;">Forget it by lunch.</span>
+    </div>
+  </div>
+
+  <!-- 2. AFTER: the promise -->
+  <div class="scene inverted" id="s2">
+    <div class="abs ghost display" id="s2ghost" style="top: 200px; left: 0; color: rgba(112, 2, 15, 0.08);">READOUT</div>
+    <div class="abs mono" style="top: 60px; left: 80px;">After · Readout</div>
+    <div class="abs" style="top: 96px; left: 80px; right: 80px; height: 1px; background: rgba(112, 2, 15, 0.3);"></div>
+    <div class="abs display" style="left: 80px; top: 170px; font-size: 128px;">
+      <span class="line" id="s2a">Read it.</span>
+      <span class="line" id="s2b">Brief it.</span>
+      <span class="line" id="s2c">Defend it.</span>
+    </div>
+  </div>
+
+  <!-- 3. The five stages -->
+  <div class="scene" id="steps">
+    <div class="abs ghost display" id="stghost" style="top: 230px; left: 0;">READ</div>
+    <div class="abs mono" id="stlabel" style="top: 60px; left: 80px;">After · 01 of 05</div>
+    <div class="abs rule" style="top: 96px; left: 80px; right: 80px;"></div>
+    <div class="abs" id="stleft" style="left: 80px; top: 150px; width: 400px;">
+      <div class="display num" id="stnum">01</div>
+      <div class="display cap" id="stcap" style="margin-top: 26px;"></div>
+      <p class="sub" id="stsub" style="margin-top: 22px;"></p>
+    </div>
+    <div class="shot" id="stshot"><img id="stimg" alt=""></div>
+    <div class="abs dots" id="stdots" style="left: 80px; bottom: 64px;"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- 4. End card -->
+  <div class="scene" id="s4">
+    <div class="abs ghost display" id="s4ghost" style="top: 205px; left: 0;">READOUT</div>
+    <div class="abs mono" style="top: 60px; left: 80px;">Before / After</div>
+    <div class="abs rule" style="top: 96px; left: 80px; right: 80px;"></div>
+    <div class="abs display" style="left: 80px; top: 150px; font-size: 54px; line-height: 1.1;">
+      <div id="s4a" style="position: relative; display: inline-block; opacity: 0.55;">Before: you read it.<span class="strike" id="s4strike"></span></div><br>
+      <div id="s4b" style="display: inline-block;">After: you can defend it.</div>
+    </div>
+    <div class="abs display" id="s4word" style="left: 80px; top: 400px; font-size: 168px; line-height: 0.85;">Readout</div>
+    <div class="abs" id="s4cta" style="left: 80px; bottom: 70px; display: flex; align-items: center; gap: 26px;">
+      <span class="btn mono" style="font-size: 16px;">Try one free interview →</span>
+      <span class="mono" style="opacity: 0.75;">No sign-up · about 15 minutes</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, x) => a + (b - a) * x;
+
+// Scene timing (seconds), on a 120 BPM grid.
+const T = { s1: [0, 6], s2: [6, 9], steps: [9, 25], s4: [25, 30] };
+const STEPS = [
+  { at: 9,    num: '01', cap: 'Pick the article', sub: 'Paste a link, send it from your browser, or start with a sample.', img: 'shots/02-pick.png', crop: [0, 96, 2160, 1060], ghost: 'ADD' },
+  { at: 12,   num: '02', cap: 'Brief it in 200 words', sub: 'What happened, why it matters, how the money works. Then it locks.', img: 'shots/03-write.png', crop: [167, 124, 1302, 956], ghost: 'WRITE' },
+  { at: 15,   num: '03', cap: 'Pull the threads', sub: 'Rivals, the sector, the core concept. Real searches, not made-up links.', img: 'shots/04-explore.png', crop: [167, 95, 1302, 996], ghost: 'EXPLORE' },
+  { at: 18,   num: '04', cap: 'Ten timed questions', sub: '60 seconds each. Estimates, MECE breakdowns, no going back.', img: 'shots/05-interview.png', crop: [389, 59, 1382, 1237], ghost: 'DEFEND' },
+  { at: 21.5, num: '05', cap: 'A blunt score out of ten', sub: 'Model answers beside yours, and two things to fix next. No flattery.', img: 'shots/06-verdict.png', crop: [221, 178, 513, 670], ghost: 'VERDICT' },
+];
+const HEADLINES = [
+  'Quick-commerce startup raises $120M', 'Airline adds 14 planes as fares fall', 'Fintech bets on UPI credit lines',
+  'Retailer posts record festive sales', 'Chipmaker shares slide 9%', 'EV maker delays its IPO',
+  'Streaming price war heats up', 'Food delivery app turns profitable',
+];
+
+// Headlines for scene 1, laid out once.
+const heads = HEADLINES.map((h, i) => {
+  const d = document.createElement('div');
+  d.className = 'abs headline';
+  d.textContent = h;
+  d.style.left = `${(i % 2) * 560 + (Math.floor(i / 2) % 2) * 40}px`;
+  d.style.top = `${Math.floor(i / 2) * 72}px`;
+  $('s1heads').append(d);
+  return d;
+});
+
+function show(id, t, [a, b], fade = 0.25) {
+  const o = Math.min(prog(t, a - 0.001, a + fade), 1 - prog(t, b - fade, b));
+  $(id).style.opacity = t >= a - 0.001 && t <= b ? String(o) : '0';
+  return t >= a && t <= b;
+}
+
+let currentStep = -1;
+function setStep(i) {
+  if (i === currentStep) return;
+  currentStep = i;
+  const s = STEPS[i];
+  $('stnum').textContent = s.num;
+  $('stcap').textContent = s.cap;
+  $('stsub').textContent = s.sub;
+  $('stlabel').textContent = `After · ${s.num} of 05`;
+  $('stghost').textContent = s.ghost;
+  [...$('stdots').children].forEach((d, k) => d.classList.toggle('on', k <= i));
+  const [cx, cy, cw, ch] = s.crop;
+  const maxW = 680, maxH = 540;
+  const scale = Math.min(maxW / cw, maxH / ch);
+  const w = cw * scale, h = ch * scale;
+  const shot = $('stshot');
+  shot.style.width = `${w}px`;
+  shot.style.height = `${h}px`;
+  shot.dataset.left = String(1200 - w);
+  shot.dataset.top = String(110 + (560 - h) / 2);
+  const img = $('stimg');
+  img.src = s.img;
+  img.dataset.scale = String(scale);
+  img.dataset.cx = String(cx);
+  img.dataset.cy = String(cy);
+}
+
+window.render = function render(t) {
+  // 1. BEFORE
+  if (show('s1', t, T.s1, 0.4)) {
+    $('s1ghost').style.transform = `translateX(${-t * 40}px)`;
+    heads.forEach((h, i) => {
+      const appear = easeOut(prog(t, 0.15 + i * 0.12, 0.6 + i * 0.12));
+      const fade = prog(t, 3, 4.6 + (i % 2) * 0.5);
+      h.style.opacity = String(appear * (1 - fade) * 0.9);
+      h.style.filter = `blur(${fade * 8}px)`;
+      h.style.transform = `translateY(${(1 - appear) * 30 - fade * 60}px)`;
+    });
+    const a = easeOut(prog(t, 1.0, 1.6));
+    $('s1a').style.transform = `translateY(${(1 - a) * 60}px)`;
+    $('s1a').style.opacity = String(a);
+    const b = easeOut(prog(t, 3.0, 3.6));
+    const bFade = prog(t, 4.8, 5.8);
+    $('s1b').style.transform = `translateY(${(1 - b) * 60}px)`;
+    $('s1b').style.opacity = String(b * 0.6 * (1 - bFade));
+    $('s1b').style.filter = `blur(${bFade * 10}px)`;
+  }
+
+  // 2. AFTER
+  if (show('s2', t, T.s2, 0.12)) {
+    ['s2a', 's2b', 's2c'].forEach((id, i) => {
+      const p = easeOut(prog(t, 6 + i * 0.5, 6.35 + i * 0.5));
+      $(id).style.transform = `translateX(${(1 - p) * -120}px)`;
+      $(id).style.opacity = String(p);
+    });
+    $('s2ghost').style.transform = `translateX(${-(t - 6) * 60}px)`;
+  }
+
+  // 3. The five stages
+  if (show('steps', t, T.steps, 0.2)) {
+    let i = STEPS.length - 1;
+    while (i > 0 && t < STEPS[i].at) i--;
+    setStep(i);
+    const s = STEPS[i];
+    const local = t - s.at;
+    const next = i < STEPS.length - 1 ? STEPS[i + 1].at : T.steps[1];
+    const inP = easeOut(prog(local, 0, 0.55));
+    const outP = easeInOut(prog(t, next - 0.3, next));
+    const shot = $('stshot');
+    shot.style.left = `${Number(shot.dataset.left) + (1 - inP) * 140 - outP * 60}px`;
+    shot.style.top = `${shot.dataset.top}px`;
+    shot.style.opacity = String(inP * (1 - outP));
+    const img = $('stimg');
+    const zoom = 1 + 0.045 * prog(local, 0, next - s.at);
+    const sc = Number(img.dataset.scale) * zoom;
+    const w = parseFloat(shot.style.width), h = parseFloat(shot.style.height);
+    img.style.transform = `translate(${-Number(img.dataset.cx) * sc - (w * (zoom - 1)) / 2}px, ${-Number(img.dataset.cy) * sc - (h * (zoom - 1)) / 2}px) scale(${sc})`;
+    const left = $('stleft');
+    left.style.opacity = String(easeOut(prog(local, 0.05, 0.45)) * (1 - outP));
+    left.style.transform = `translateY(${(1 - easeOut(prog(local, 0.05, 0.5))) * 40}px)`;
+    $('stghost').style.transform = `translateX(${-(t - 9) * 36}px)`;
+  }
+
+  // 4. End card
+  if (show('s4', t, T.s4, 0.3)) {
+    const l = t - 25;
+    $('s4strike').style.transform = `scaleX(${easeOut(prog(l, 0.6, 1.1))})`;
+    const b = easeOut(prog(l, 1.1, 1.6));
+    $('s4b').style.opacity = String(b);
+    $('s4b').style.transform = `translateY(${(1 - b) * 40}px)`;
+    const w = easeOut(prog(l, 1.8, 2.5));
+    $('s4word').style.opacity = String(w);
+    $('s4word').style.transform = `translateY(${(1 - w) * 60}px)`;
+    $('s4cta').style.opacity = String(easeOut(prog(l, 2.6, 3.1)));
+    $('s4ghost').style.transform = `translateX(${-l * 30}px)`;
+    // fade to the opening colour at the very end so the loop is seamless
+    $('stage').style.filter = '';
+  }
+};
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all(STEPS.map((s) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = s.img; })));
+  window.render(0);
+  return true;
+})();
+</script>
+</body>
+</html>
